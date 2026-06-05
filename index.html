@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoChat Neon Ultimate Fix</title>
+    <style>
+        :root {
+            --neon-blue: #00f2fe;
+            --neon-purple: #9b51e0;
+            --neon-green: #39ff14;
+            --neon-red: #ff3131;
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --btn-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            --btn-purple-grad: linear-gradient(135deg, #9b51e0 0%, #7026b9 100%);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at center, #140e2e 0%, #05030a 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .phone-container {
+            width: 380px;
+            height: 680px;
+            background: rgba(10, 6, 26, 0.8);
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 242, 254, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            box-sizing: border-box;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transform: scale(0.96);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+            z-index: 2;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--btn-gradient);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 242, 254, 0.5);
+        }
+
+        .btn-purple {
+            background: var(--btn-purple-grad);
+            box-shadow: 0 4px 15px rgba(155, 81, 224, 0.3);
+        }
+
+        .action-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--btn-gradient);
+            border-color: transparent;
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+        }
+
+        #auth-screen {
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .auth-title {
+            font-size: 32px;
+            color: var(--neon-blue);
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 35px;
+            text-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: #b3b3b3;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            box-sizing: border-box;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 12px rgba(0, 242, 254, 0.25);
+        }
+
+        .app-bar {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            min-height: 50px;
+        }
+
+        .app-bar-title {
+            font-size: 22px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00f2fe, #9b51e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .my-code-banner {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px 20px;
+            font-size: 13px;
+            color: #bbb;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-tag {
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--neon-blue);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-family: monospace;
+            border: 1px solid rgba(0, 242, 254, 0.25);
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            z-index: 3;
+        }
+
+        .empty-chats {
+            text-align: center;
+            color: #666;
+            margin-top: 120px;
+            font-size: 14px;
+        }
+
+        .chat-item {
+            background: var(--glass-bg);
+            padding: 14px;
+            margin-bottom: 12px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            z-index: 4;
+        }
+
+        .chat-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--neon-blue);
+        }
+
+        .chat-avatar, .user-avatar-preview {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+            border: 2px solid var(--glass-border);
+            background: #251f47;
+        }
+
+        .chat-info {
+            flex: 1;
+            pointer-events: none;
+        }
+
+        .chat-name {
+            font-weight: bold;
+            color: white;
+            font-size: 15px;
+        }
+
+        .chat-subtext {
+            font-size: 12px;
+            color: #8c8c8c;
+        }
+
+        .fab {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            width: 56px;
+            height: 56px;
+            background: var(--btn-gradient);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0, 242, 254, 0.35);
+            z-index: 5;
+        }
+
+        .chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .bubble {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 14.5px;
+            word-wrap: break-word;
+        }
+
+        .bubble.me {
+            background: var(--btn-purple-grad);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bubble.other {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .audio-player {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .play-audio-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .mic-btn {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .mic-btn.recording {
+            background: var(--neon-red) !important;
+            box-shadow: 0 0 20px var(--neon-red);
+        }
+
+        .chat-input-bar {
+            padding: 12px 15px;
+            background: rgba(12, 8, 30, 0.95);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .chat-input-bar input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 22px;
+        }
+
+        #audio-record-indicator {
+            display: none;
+            flex: 1;
+            color: var(--neon-red);
+            font-weight: bold;
+            font-size: 14px;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #settings-screen {
+            padding: 25px;
+            background: rgba(14, 10, 32, 0.95);
+        }
+
+        .avatar-upload-container {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            margin: 30px auto;
+            cursor: pointer;
+        }
+
+        .avatar-upload-container img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--neon-blue);
+        }
+
+        .modal {
+            display: none;
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(4, 2, 10, 0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: rgba(20, 15, 40, 0.95);
+            border: 1px solid var(--glass-border);
+            width: 85%;
+            padding: 25px;
+            border-radius: 24px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-flat {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-weight: bold;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-flat.confirm {
+            color: var(--neon-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+
+        <div id="auth-screen" class="screen active">
+            <div class="auth-title">⚡ NeoChat</div>
+            <div class="input-group">
+                <label>REGISTRO CON GMAIL</label>
+                <input type="email" id="reg-email" placeholder="tu_correo@gmail.com" value="usuario@gmail.com">
+            </div>
+            <div class="input-group">
+                <label>TU NOMBRE O ALIAS</label>
+                <input type="text" id="reg-name" placeholder="Ej: NeoScript" value="Usuario">
+            </div>
+            <button class="btn" onclick="ejecutarRegistro()">Ingresar con Google</button>
+        </div>
+
+        <div id="main-screen" class="screen">
+            <div class="app-bar">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <img id="my-bar-avatar" class="chat-avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5-4-8-4z'/></svg>" style="width:36px; height:36px; margin:0;">
+                    <span class="app-bar-title">NeoChat</span>
+                </div>
+                <button class="action-btn" onclick="abrirConfiguracion()">⚙️</button>
+            </div>
+            <div class="my-code-banner">
+                <span>Mi código secreto:</span>
+                <span id="my-profile-code" class="code-tag">NC-0000</span>
+            </div>
+            <div class="chat-list" id="chats-container">
+                <div class="empty-chats">No hay conversaciones activas.<br>Dale al "+" para agregar amigos con su código.</div>
+            </div>
+            <div class="fab" onclick="abrirModal()">+</div>
+        </div>
+
+        <div id="settings-screen" class="screen">
+            <div class="app-bar" style="padding:15px 0; background:transparent; border:none;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="action-btn" onclick="guardarConfiguracion()">⬅</button>
+                    <span class="app-bar-title" style="font-size: 19px;">Configuración</span>
+                </div>
+            </div>
+            <div class="avatar-upload-container" onclick="document.getElementById('avatar-file-input').click()">
+                <img id="settings-avatar-preview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5-4-8-4z'/></svg>">
+            </div>
+            <input type="file" id="avatar-file-input" accept="image/*" style="display: none;" onchange="procesarNuevaImagen(this)">
+            <div class="input-group">
+                <label>CAMBIAR NOMBRE DE USUARIO</label>
+                <input type="text" id="settings-name-input">
+            </div>
+            <button class="btn" onclick="guardarConfiguracion()">Guardar Cambios</button>
+        </div>
+
+        <div id="chat-room-screen" class="screen">
+            <div class="app-bar">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="action-btn" onclick="volverALista()">⬅</button>
+                    <img id="chat-window-avatar" class="chat-avatar" src="" style="width:36px; height:36px; margin:0;">
+                    <div style="display: flex; flex-direction: column;">
+                        <span id="chat-window-name" style="font-weight: bold; font-size: 15px; color: white;">Amigo</span>
+                        <span id="chat-window-code" style="font-size: 11px; color: #888;">NC-0000</span>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-body" id="chat-messages-box"></div>
+            <div class="chat-input-bar">
+                <input type="text" id="message-input" placeholder="Escribe un mensaje...">
+                <div id="audio-record-indicator">🔴 Grabando... <span id="audio-timer">0.0s</span></div>
+                <button class="action-btn" id="send-btn" onclick="enviarMensaje()">⚡</button>
+                <button class="action-btn mic-btn" id="mic-btn-node" style="font-size: 18px;">🎙️</button>
+            </div>
+        </div>
+
+        <div id="add-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-title">Agregar Nuevo Amigo</div>
+                <div class="input-group">
+                    <label>CÓDIGO DE TELÉFONO</label>
+                    <input type="text" id="friend-code-input" placeholder="Ej: NC-4829">
+                </div>
+                <div class="input-group">
+                    <label>¿QUÉ NOMBRE LE QUIERES PONER?</label>
+                    <input type="text" id="friend-name-input" placeholder="Ej: Mi Brother">
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-flat" onclick="cerrarModal()">Cancelar</button>
+                    <button class="btn-flat confirm" onclick="agregarAmigoCompleto()">Guardar Contacto</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <script>
+        // CONFIGURACIÓN DEL SERVIDOR DE FIREBASE
+        const firebaseConfig = {
+            apiKey: "AIzaSyAsTuApiKeyDeFirebaseAquí",
+            authDomain: "neochat-app.firebaseapp.com",
+            projectId: "neochat-app", 
+            storageBucket: "neochat-app.appspot.com",
+            messagingSenderId: "1234567890",
+            appId: "1:1234567890:web:abcdef"
+        };
+        
+        let db = null;
+        let modoSimuladoLocal = true;
+
+        // Intentar conectar con Firebase, si tiene la Key por defecto cae en simulación automática estable
+        try {
+            if(!firebaseConfig.apiKey.includes("TuApiKeyDeFirebase")) {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                modoSimuladoLocal = false;
+                console.log("Servidor Firebase Conectado.");
+            } else {
+                console.log("Modo Simulación Local Activo de forma segura.");
+            }
+        } catch(e) { 
+            console.log("Ejecutando en Modo Local.");
+        }
+
+        let miUsuario = { 
+            email: "", nombre: "", codigo: "", 
+            avatar: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5-4-8-4z'/></svg>" 
+        };
+        
+        let chatActivoActual = null;
+        let contactosLista = [];
+        let baseDeMensajesLocal = {}; // Mantiene los mensajes estables si usas el modo local
+        let escucharMensajesDesuscribir = null;
+
+        // Variables de Audio
+        let mediaRecorder;
+        let audioChunks = [];
+        let tiempoPresionadoInicio;
+        let intervaloTimerAudio;
+        let tiempoTotalGrabado = 0;
+        let estaGrabando = false;
+
+        function cambiarPantalla(pantallaId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(pantallaId).classList.add('active');
+        }
+
+        // GENERADOR DE CÓDIGOS ALEATORIOS ÚNICOS (6 DÍGITOS)
+        async function generarCodigoUnicoAbsoluto() {
+            let codigoGenerado = "";
+            let codigoExiste = true;
+
+            while (codigoExiste) {
+                let num = Math.floor(100000 + Math.random() * 900000); 
+                codigoGenerado = `NC-${num}`;
+
+                if (!modoSimuladoLocal && db) {
+                    let doc = await db.collection("usuarios").doc(codigoGenerado).get();
+                    if (!doc.exists) { codigoExiste = false; }
+                } else {
+                    codigoExiste = false; 
+                }
+            }
+            return codigoGenerado;
+        }
+
+        async function ejecutarRegistro() {
+            const email = document.getElementById('reg-email').value.trim();
+            const name = document.getElementById('reg-name').value.trim();
+            if (email === "" || name === "") return;
+
+            miUsuario.email = email;
+            miUsuario.nombre = name;
+            miUsuario.codigo = await generarCodigoUnicoAbsoluto();
+
+            document.getElementById('my-profile-code').innerText = miUsuario.codigo;
+            document.getElementById('my-bar-avatar').src = miUsuario.avatar;
+
+            if (!modoSimuladoLocal && db) {
+                await db.collection("usuarios").doc(miUsuario.codigo).set({
+                    email: miUsuario.email,
+                    nombre: miUsuario.nombre,
+                    codigo: miUsuario.codigo,
+                    avatar: miUsuario.avatar
+                });
+                escucharListaContactosBaseDeDatos();
+            }
+
+            cambiarPantalla('main-screen');
+        }
+
+        function abrirConfiguracion() {
+            document.getElementById('settings-name-input').value = miUsuario.nombre;
+            document.getElementById('settings-avatar-preview').src = miUsuario.avatar;
+            cambiarPantalla('settings-screen');
+        }
+
+        async function guardarConfiguracion() {
+            const nuevoNombre = document.getElementById('settings-name-input').value.trim();
+            if (nuevoNombre !== "") { miUsuario.nombre = nuevoNombre; }
+            document.getElementById('my-bar-avatar').src = miUsuario.avatar;
+
+            if (!modoSimuladoLocal && db) {
+                await db.collection("usuarios").doc(miUsuario.codigo).update({
+                    nombre: miUsuario.nombre,
+                    avatar: miUsuario.avatar
+                });
+            }
+            cambiarPantalla('main-screen');
+        }
+
+        function procesarNuevaImagen(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    miUsuario.avatar = e.target.result;
+                    document.getElementById('settings-avatar-preview').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function abrirModal() { document.getElementById('add-modal').style.display = 'flex'; }
+        function cerrarModal() {
+            document.getElementById('add-modal').style.display = 'none';
+            document.getElementById('friend-code-input').value = "";
+            document.getElementById('friend-name-input').value = "";
+        }
+
+        async function agregarAmigoCompleto() {
+            const codigo = document.getElementById('friend-code-input').value.trim().toUpperCase();
+            const apodo = document.getElementById('friend-name-input').value.trim();
+            if (codigo === "" || apodo === "" || codigo === miUsuario.codigo) return;
+
+            let fotoDefecto = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300f2fe'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5-4-8-4z'/></svg>";
+
+            if (!modoSimuladoLocal && db) {
+                let docFriend = await db.collection("usuarios").doc(codigo).get();
+                if (!docFriend.exists) {
+                    alert("El código de teléfono no pertenece a nadie.");
+                    return;
+                }
+                fotoDefecto = docFriend.data().avatar || fotoDefecto;
+
+                await db.collection("usuarios").doc(miUsuario.codigo).collection("contactos").doc(codigo).set({
+                    codigo: codigo,
+                    nombrePersonalizado: apodo,
+                    avatar: fotoDefecto
+                });
+            } else {
+                contactosLista.push({ codigo: codigo, nombre: apodo, avatar: fotoDefecto });
+                baseDeMensajesLocal[codigo] = [{ remitente: 'other', tipo: 'texto', contenido: `¡Qué más! Soy ${apodo}. Ya te agregué.` }];
+                renderizarContactosDOM();
+            }
+            cerrarModal();
+        }
+
+        function escucharListaContactosBaseDeDatos() {
+            if (modoSimuladoLocal || !db) return;
+            db.collection("usuarios").doc(miUsuario.codigo).collection("contactos")
+                .onSnapshot(snapshot => {
+                    contactosLista = [];
+                    snapshot.forEach(doc => {
+                        let data = doc.data();
+                        contactosLista.push({ codigo: data.codigo, nombre: data.nombrePersonalizado, avatar: data.avatar });
+                    });
+                    renderizarContactosDOM();
+                });
+        }
+
+        function renderizarContactosDOM() {
+            const container = document.getElementById('chats-container');
+            if (contactosLista.length === 0) {
+                container.innerHTML = `<div class="empty-chats">No hay conversaciones activas.<br>Dale al "+" para agregar amigos con su código.</div>`;
+                return;
+            }
+            container.innerHTML = "";
+            contactosLista.forEach(c => {
+                let item = document.createElement('div');
+                item.className = 'chat-item';
+                item.innerHTML = `
+                    <img class="chat-avatar" src="${c.avatar}">
+                    <div class="chat-info">
+                        <div class="chat-name">${c.nombre}</div>
+                        <div class="chat-subtext">Código: ${c.codigo}</div>
+                    </div>
+                `;
+                item.addEventListener('click', () => {
+                    abrirConversacion(c.codigo, c.nombre, c.avatar);
+                });
+                container.appendChild(item);
+            });
+        }
+
+        function abrirConversacion(codigoAmigo, apodoAmigo, avatarAmigo) {
+            chatActivoActual = { codigo: codigoAmigo, nombre: apodoAmigo, avatar: avatarAmigo };
+            document.getElementById('chat-window-name').innerText = apodoAmigo;
+            document.getElementById('chat-window-code').innerText = codigoAmigo;
+            document.getElementById('chat-window-avatar').src = avatarAmigo;
+            
+            cambiarPantalla('chat-room-screen');
+            
+            if (!modoSimuladoLocal) {
+                escucharMensajesTiempoReal();
+            } else {
+                renderizarMensajesLocales();
+            }
+        }
+
+        function volverALista() {
+            if (escucharMensajesDesuscribir) escucharMensajesDesuscribir();
+            cambiarPantalla('main-screen');
+            chatActivoActual = null;
+        }
+
+        function renderizarMensajesLocales() {
+            const box = document.getElementById('chat-messages-box');
+            box.innerHTML = "";
+            let lista = baseDeMensajesLocal[chatActivoActual.codigo] || [];
+            lista.forEach(msg => {
+                let claseMsg = msg.remitente === 'me' ? 'me' : 'other';
+                inyectarBurbujaDOM(box, msg, claseMsg);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function inyectarBurbujaDOM(box, msg, claseMsg) {
+            if(msg.tipo === 'texto') {
+                box.innerHTML += `<div class="bubble ${claseMsg}">${msg.contenido}</div>`;
+            } else if(msg.tipo === 'audio') {
+                box.innerHTML += `
+                    <div class="bubble ${claseMsg}">
+                        <div class="audio-player">
+                            <button class="play-audio-btn" onclick="new Audio('${msg.contenido}').play()">▶️</button>
+                            <span>Nota de voz (${msg.duracion}s)</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function escucharMensajesTiempoReal() {
+            const box = document.getElementById('chat-messages-box');
+            box.innerHTML = "";
+            if (modoSimuladoLocal || !db) return;
+
+            let salaId = miUsuario.codigo < chatActivoActual.codigo ? 
+                `${miUsuario.codigo}_${chatActivoActual.codigo}` : `${chatActivoActual.codigo}_${miUsuario.codigo}`;
+
+            escucharMensajesDesuscribir = db.collection("chats").doc(salaId).collection("mensajes")
+                .orderBy("timestamp", "asc")
+                .onSnapshot(snapshot => {
+                    box.innerHTML = "";
+                    snapshot.forEach(doc => {
+                        let msg = doc.data();
+                        let claseMsg = msg.remitente === miUsuario.codigo ? 'me' : 'other';
+                        inyectarBurbujaDOM(box, msg, claseMsg);
+                    });
+                    box.scrollTop = box.scrollHeight;
+                });
+        }
+
+        async function enviarMensaje() {
+            const input = document.getElementById('message-input');
+            const texto = input.value.trim();
+            if (texto === "" || !chatActivoActual) return;
+
+            if (!modoSimuladoLocal && db) {
+                let salaId = miUsuario.codigo < chatActivoActual.codigo ? 
+                    `${miUsuario.codigo}_${chatActivoActual.codigo}` : `${chatActivoActual.codigo}_${miUsuario.codigo}`;
+                
+                await db.collection("chats").doc(salaId).collection("mensajes").add({
+                    remitente: miUsuario.codigo,
+                    tipo: 'texto',
+                    contenido: texto,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } else {
+                baseDeMensajesLocal[chatActivoActual.codigo].push({ remitente: 'me', tipo: 'texto', contenido: texto });
+                renderizarMensajesLocales();
+            }
+            input.value = "";
+        }
+
+        // CONTROL NOTAS DE VOZ POR MANTENER PRESIONADO (FIJADO Y CORREGIDO)
+        const micBtn = document.getElementById('mic-btn-node');
+        micBtn.addEventListener('mousedown', iniciarGrabacionReal);
+        micBtn.addEventListener('mouseup', detenerGrabacionReal);
+        micBtn.addEventListener('touchstart', (e) => { e.preventDefault(); iniciarGrabacionReal(); });
+        micBtn.addEventListener('touchend', (e) => { e.preventDefault(); detenerGrabacionReal(); });
+
+        async function iniciarGrabacionReal() {
+            if (estaGrabando) return;
+            estaGrabando = true;
+            audioChunks = [];
+            tiempoPresionadoInicio = Date.now();
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+                    
+                    const reader = new FileReader();
+                    reader.readAsDataURL(audioBlob);
+                    reader.onloadend = async () => {
+                        let base64Audio = reader.result;
+                        
+                        if(tiempoTotalGrabado >= 0.5 && chatActivoActual) {
+                            if (!modoSimuladoLocal && db) {
+                                let salaId = miUsuario.codigo < chatActivoActual.codigo ? 
+                                    `${miUsuario.codigo}_${chatActivoActual.codigo}` : `${chatActivoActual.codigo}_${miUsuario.codigo}`;
+                                
+                                await db.collection("chats").doc(salaId).collection("mensajes").add({
+                                    remitente: miUsuario.codigo,
+                                    tipo: 'audio',
+                                    contenido: base64Audio,
+                                    duracion: tiempoTotalGrabado,
+                                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                                });
+                            } else {
+                                baseDeMensajesLocal[chatActivoActual.codigo].push({
+                                    remitente: 'me',
+                                    tipo: 'audio',
+                                    contenido: base64Audio,
+                                    duracion: tiempoTotalGrabado
+                                });
+                                renderizarMensajesLocales();
+                            }
+                        }
+                    };
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                
+                micBtn.classList.add('recording');
+                document.getElementById('message-input').style.display = 'none';
+                document.getElementById('send-btn').style.display = 'none';
+                document.getElementById('audio-record-indicator').style.display = 'flex';
+
+                intervaloTimerAudio = setInterval(() => {
+                    let transcurrido = ((Date.now() - tiempoPresionadoInicio) / 1000).toFixed(1);
+                    document.getElementById('audio-timer').innerText = transcurrido + 's';
+                    tiempoTotalGrabado = transcurrido;
+                }, 100);
+
+            } catch (err) { estaGrabando = false; }
+        }
+
+        function detenerGrabacionReal() {
+            if (!estaGrabando) return;
+            estaGrabando = false;
+            clearInterval(intervaloTimerAudio);
+            if(mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+
+            micBtn.classList.remove('recording');
+            document.getElementById('audio-record-indicator').style.display = 'none';
+            document.getElementById('message-input').style.display = 'block';
+            document.getElementById('send-btn').style.flex = 'none';
+            document.getElementById('send-btn').style.display = 'flex';
+        }
+
+        document.getElementById('message-input')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') enviarMensaje();
+        });
+    </script>
+</body>
+</html>
